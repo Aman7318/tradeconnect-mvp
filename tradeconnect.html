@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TradeConnect — Same-day tradespeople for newcomers</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: #F9FAFB; color: #1F2937; min-height: 100vh; }
+
+  /* ── NAV ── */
+  .nav {
+    background: #0F1F3D; padding: 0 40px; height: 62px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 200;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.22);
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif; font-weight: 800; font-size: 21px;
+    color: #fff; letter-spacing: -0.5px; cursor: pointer; user-select: none;
+  }
+  .nav-logo span { color: #F59E0B; }
+  .nav-links { display: flex; gap: 4px; }
+  .nav-link {
+    background: none; border: none; color: rgba(255,255,255,0.55);
+    font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500;
+    padding: 7px 15px; border-radius: 7px; cursor: pointer; transition: all 0.15s;
+  }
+  .nav-link:hover { color: #fff; background: rgba(255,255,255,0.08); }
+  .nav-link.active { color: #fff; background: rgba(255,255,255,0.12); }
+  .nav-btn {
+    background: #F59E0B; color: #0F1F3D; border: none;
+    font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 13.5px;
+    padding: 9px 20px; border-radius: 9px; cursor: pointer; transition: all 0.15s;
+  }
+  .nav-btn:hover { background: #D97706; transform: translateY(-1px); }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, #0F1F3D 0%, #1A3A6B 55%, #1A56DB 100%);
+    padding: 88px 40px 96px; text-align: center; position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(circle at 75% 25%, rgba(245,158,11,0.13) 0%, transparent 55%),
+                radial-gradient(circle at 15% 85%, rgba(26,86,219,0.18) 0%, transparent 50%);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.38);
+    color: #F59E0B; font-size: 12px; font-weight: 600;
+    padding: 5px 14px; border-radius: 20px; margin-bottom: 24px;
+    letter-spacing: 0.5px; position: relative;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif; font-size: clamp(30px, 5vw, 52px);
+    font-weight: 800; color: #fff; line-height: 1.08;
+    margin-bottom: 20px; letter-spacing: -1.5px; position: relative;
+  }
+  .hero h1 em { font-style: normal; color: #F59E0B; }
+  .hero-sub {
+    font-size: 17px; color: rgba(255,255,255,0.7);
+    max-width: 480px; margin: 0 auto 38px; line-height: 1.65; position: relative;
+  }
+  .search-wrap {
+    display: flex; max-width: 560px; margin: 0 auto;
+    background: #fff; border-radius: 14px;
+    box-shadow: 0 10px 48px rgba(0,0,0,0.3); overflow: hidden; position: relative;
+  }
+  .search-input {
+    flex: 1; border: none; outline: none; padding: 17px 20px;
+    font-family: 'DM Sans', sans-serif; font-size: 15px; color: #1F2937;
+  }
+  .search-input::placeholder { color: #9CA3AF; }
+  .search-btn {
+    background: #1A56DB; color: #fff; border: none;
+    padding: 0 28px; font-family: 'DM Sans', sans-serif;
+    font-weight: 700; font-size: 14px; cursor: pointer; transition: background 0.15s;
+    white-space: nowrap;
+  }
+  .search-btn:hover { background: #1D4ED8; }
+
+  /* stats */
+  .stats {
+    display: flex; justify-content: center; gap: 48px; flex-wrap: wrap;
+    background: rgba(255,255,255,0.06); border-top: 1px solid rgba(255,255,255,0.1);
+    padding: 20px 40px;
+  }
+  .stat { text-align: center; }
+  .stat-n { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; color: #F59E0B; }
+  .stat-l { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+
+  /* ── CATEGORIES ── */
+  .section { padding: 48px 40px 32px; max-width: 880px; margin: 0 auto; }
+  .sec-title {
+    font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 700;
+    color: #0F1F3D; margin-bottom: 18px; letter-spacing: -0.4px;
+  }
+  .cat-grid { display: grid; grid-template-columns: repeat(6,1fr); gap: 12px; }
+  .cat-card {
+    background: #fff; border: 1.5px solid #E5E7EB; border-radius: 13px;
+    padding: 20px 8px; text-align: center; cursor: pointer; transition: all 0.17s;
+  }
+  .cat-card:hover {
+    border-color: #1A56DB; background: #EFF6FF;
+    transform: translateY(-3px); box-shadow: 0 6px 20px rgba(26,86,219,0.13);
+  }
+  .cat-icon { font-size: 28px; margin-bottom: 8px; }
+  .cat-label { font-size: 12px; font-weight: 600; color: #374151; }
+
+  /* ── HOW IT WORKS ── */
+  .how { background: #0F1F3D; padding: 56px 40px; }
+  .how-inner { max-width: 800px; margin: 0 auto; }
+  .how .sec-title { color: #fff; text-align: center; }
+  .how-sub { text-align: center; color: rgba(255,255,255,0.5); font-size: 15px; margin-bottom: 40px; }
+  .steps-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; }
+  .step-card {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px; padding: 28px 22px; text-align: center;
+  }
+  .step-num {
+    width: 42px; height: 42px; background: #F59E0B; color: #0F1F3D;
+    font-family: 'Syne', sans-serif; font-weight: 800; font-size: 18px;
+    border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 14px;
+  }
+  .step-t { font-weight: 700; color: #fff; margin-bottom: 8px; font-size: 15px; }
+  .step-d { font-size: 13px; color: rgba(255,255,255,0.5); line-height: 1.6; }
+
+  /* ── TRUST ── */
+  .trust-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+  .trust-card {
+    background: #fff; border: 1.5px solid #E5E7EB;
+    border-radius: 14px; padding: 24px 20px;
+  }
+  .trust-icon { font-size: 28px; margin-bottom: 10px; }
+  .trust-t { font-weight: 700; color: #0F1F3D; margin-bottom: 6px; font-size: 14px; }
+  .trust-d { font-size: 13px; color: #6B7280; line-height: 1.55; }
+
+  /* ── CTA BANNER ── */
+  .cta-wrap { padding: 8px 40px 56px; max-width: 880px; margin: 0 auto; }
+  .cta-banner {
+    background: linear-gradient(135deg, #1A56DB, #0F1F3D);
+    border-radius: 20px; padding: 44px 48px;
+    display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  }
+  .cta-h {
+    font-family: 'Syne', sans-serif; font-size: 24px; font-weight: 800;
+    color: #fff; letter-spacing: -0.5px; margin-bottom: 6px;
+  }
+  .cta-p { color: rgba(255,255,255,0.6); font-size: 14px; }
+  .cta-btns { display: flex; gap: 12px; flex-shrink: 0; }
+  .btn-gold {
+    background: #F59E0B; color: #0F1F3D; border: none;
+    font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 14px;
+    padding: 13px 26px; border-radius: 10px; cursor: pointer; transition: all 0.15s;
+  }
+  .btn-gold:hover { background: #D97706; transform: translateY(-1px); }
+  .btn-ghost {
+    background: transparent; color: #fff;
+    border: 1.5px solid rgba(255,255,255,0.32);
+    font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 14px;
+    padding: 13px 26px; border-radius: 10px; cursor: pointer; transition: all 0.15s;
+  }
+  .btn-ghost:hover { border-color: #fff; background: rgba(255,255,255,0.07); }
+
+  /* ── BOOKING PAGE ── */
+  .book-page { max-width: 880px; margin: 0 auto; padding: 36px 40px; }
+  .page-hdr { margin-bottom: 24px; }
+  .page-hdr h2 {
+    font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800;
+    color: #0F1F3D; letter-spacing: -0.5px;
+  }
+  .page-hdr p { color: #6B7280; font-size: 14px; margin-top: 5px; }
+
+  .filter-bar { display: flex; gap: 8px; margin-bottom: 22px; flex-wrap: wrap; align-items: center; }
+  .chip {
+    background: #fff; border: 1.5px solid #E5E7EB; color: #374151;
+    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500;
+    padding: 7px 15px; border-radius: 8px; cursor: pointer; transition: all 0.14s;
+  }
+  .chip:hover, .chip.on { border-color: #1A56DB; background: #EFF6FF; color: #1A56DB; }
+  .sort-lbl { font-size: 13px; color: #9CA3AF; margin-left: auto; }
+
+  .workers { display: flex; flex-direction: column; gap: 14px; }
+  .wcard {
+    background: #fff; border: 1.5px solid #E5E7EB; border-radius: 16px;
+    padding: 22px 26px; display: flex; align-items: center; gap: 20px;
+    cursor: pointer; transition: all 0.17s;
+  }
+  .wcard:hover {
+    border-color: #1A56DB; transform: translateY(-2px);
+    box-shadow: 0 6px 24px rgba(26,86,219,0.11);
+  }
+  .wavatar {
+    width: 58px; height: 58px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-weight: 800; font-size: 18px;
+    color: #fff; flex-shrink: 0;
+  }
+  .winfo { flex: 1; min-width: 0; }
+  .wname { font-weight: 700; font-size: 15px; color: #0F1F3D; margin-bottom: 3px; }
+  .wtrade { font-size: 13px; color: #6B7280; margin-bottom: 8px; }
+  .wmeta { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .wrating { display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; }
+  .wrev { font-size: 12px; color: #9CA3AF; }
+  .weta { font-size: 12px; font-weight: 600; color: #059669; background: #ECFDF5; padding: 3px 9px; border-radius: 6px; }
+  .wlangs { display: flex; gap: 4px; }
+  .wlang { font-size: 10px; font-weight: 700; background: #F3F4F6; color: #4B5563; padding: 2px 6px; border-radius: 4px; }
+  .vbadge {
+    display: inline-flex; align-items: center; gap: 3px;
+    font-size: 11px; font-weight: 700; color: #1A56DB;
+    background: #EFF6FF; padding: 3px 8px; border-radius: 5px; margin-top: 6px;
+  }
+  .wright { text-align: right; flex-shrink: 0; }
+  .wprice { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 22px; color: #0F1F3D; }
+  .wprice-lbl { font-size: 11px; color: #9CA3AF; }
+
+  /* ── WORKER DETAIL ── */
+  .detail-page { max-width: 720px; margin: 0 auto; padding: 36px 40px; }
+  .back-btn {
+    background: none; border: none; color: #1A56DB;
+    font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600;
+    cursor: pointer; margin-bottom: 22px; padding: 0;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .dcard {
+    background: #fff; border: 1.5px solid #E5E7EB;
+    border-radius: 20px; padding: 30px; margin-bottom: 18px;
+  }
+  .dhdr { display: flex; gap: 22px; align-items: flex-start; margin-bottom: 20px; }
+  .davatar {
+    width: 76px; height: 76px; border-radius: 18px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-weight: 800; font-size: 26px;
+    color: #fff; flex-shrink: 0;
+  }
+  .dname { font-family: 'Syne', sans-serif; font-size: 23px; font-weight: 800; color: #0F1F3D; letter-spacing: -0.5px; }
+  .dtrade { color: #6B7280; font-size: 14px; margin: 4px 0 10px; }
+  .dmeta { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .dbio { font-size: 14px; color: #374151; line-height: 1.68; border-top: 1px solid #F3F4F6; padding-top: 18px; }
+  .dstats { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-top: 20px; }
+  .dstat { background: #F9FAFB; border-radius: 12px; padding: 16px; text-align: center; }
+  .dstat-n { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 22px; color: #0F1F3D; }
+  .dstat-l { font-size: 12px; color: #9CA3AF; margin-top: 3px; }
+
+  .fcard { background: #fff; border: 1.5px solid #E5E7EB; border-radius: 20px; padding: 30px; }
+  .ftitle { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 17px; color: #0F1F3D; margin-bottom: 20px; }
+  .frow { margin-bottom: 16px; }
+  .flabel { font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px; display: block; }
+  .finput, .fselect, .ftextarea {
+    width: 100%; border: 1.5px solid #E5E7EB; border-radius: 10px;
+    padding: 12px 15px; font-family: 'DM Sans', sans-serif; font-size: 14px;
+    color: #1F2937; outline: none; transition: border-color 0.14s; background: #fff;
+  }
+  .finput:focus, .fselect:focus, .ftextarea:focus { border-color: #1A56DB; }
+  .ftextarea { resize: vertical; min-height: 84px; }
+  .psum {
+    background: #F9FAFB; border-radius: 12px; padding: 18px;
+    margin: 20px 0; display: flex; justify-content: space-between; align-items: center;
+  }
+  .psum-lbl { font-size: 14px; color: #6B7280; }
+  .psum-note { font-size: 11px; color: #9CA3AF; margin-top: 3px; }
+  .psum-val { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 22px; color: #0F1F3D; }
+  .book-btn {
+    width: 100%; background: #1A56DB; color: #fff; border: none;
+    font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 15px;
+    padding: 16px; border-radius: 12px; cursor: pointer; transition: all 0.17s;
+  }
+  .book-btn:hover { background: #1D4ED8; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(26,86,219,0.3); }
+
+  /* ── CONFIRMATION ── */
+  .confirm-page { max-width: 500px; margin: 60px auto; padding: 36px 40px; text-align: center; }
+  .c-icon {
+    width: 84px; height: 84px; background: #ECFDF5; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 38px; margin: 0 auto 24px;
+  }
+  .c-title {
+    font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800;
+    color: #0F1F3D; letter-spacing: -0.5px; margin-bottom: 10px;
+  }
+  .c-sub { font-size: 15px; color: #6B7280; line-height: 1.65; margin-bottom: 26px; }
+  .eta-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #ECFDF5; color: #059669; font-weight: 700; font-size: 14px;
+    padding: 7px 16px; border-radius: 8px; margin-bottom: 24px;
+  }
+  .c-card {
+    background: #fff; border: 1.5px solid #E5E7EB;
+    border-radius: 16px; padding: 22px 26px; margin-bottom: 24px; text-align: left;
+  }
+  .c-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 0; border-bottom: 1px solid #F3F4F6; font-size: 14px;
+  }
+  .c-row:last-child { border-bottom: none; }
+  .c-lbl { color: #9CA3AF; }
+  .c-val { font-weight: 600; color: #1F2937; }
+  .home-btn {
+    background: #0F1F3D; color: #fff; border: none;
+    font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 14px;
+    padding: 14px 32px; border-radius: 10px; cursor: pointer; transition: all 0.15s;
+  }
+  .home-btn:hover { background: #1A3A6B; transform: translateY(-1px); }
+
+  /* ── FOOTER ── */
+  .footer {
+    background: #0F1F3D; color: rgba(255,255,255,0.4);
+    text-align: center; font-size: 12px; padding: 22px 40px; margin-top: auto;
+  }
+  .footer strong { color: rgba(255,255,255,0.65); }
+
+  /* ── STARS ── */
+  .stars { color: #F59E0B; font-size: 13px; }
+
+  @media(max-width:640px){
+    .cat-grid { grid-template-columns: repeat(3,1fr); }
+    .steps-grid { grid-template-columns: 1fr; }
+    .trust-grid { grid-template-columns: 1fr; }
+    .cta-banner { flex-direction: column; text-align: center; }
+    .stats { gap: 24px; }
+    .nav { padding: 0 16px; }
+    .hero { padding: 56px 20px 64px; }
+    .section, .book-page, .detail-page { padding: 28px 20px; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState } = React;
+
+const WORKERS = [
+  { id:1, name:"Mihail Kask",   trade:"Electrician", rating:4.9, reviews:47, price:35, eta:"45 min", color:"#1A56DB", avatar:"MK",
+    bio:"Licensed electrician with 12 years of experience. Specialises in residential wiring, fuse boxes, and emergency call-outs across Tallinn.", jobs:203, langs:["EN","ET","RU"] },
+  { id:2, name:"Andres Tamm",   trade:"Plumber",     rating:4.8, reviews:63, price:40, eta:"30 min", color:"#059669", avatar:"AT",
+    bio:"Certified plumber covering all pipe, leak, and drainage problems. Available same-day for emergency call-outs anywhere in Tallinn.", jobs:318, langs:["EN","ET"] },
+  { id:3, name:"Sergei Volkov", trade:"Handyman",    rating:4.7, reviews:31, price:25, eta:"1 hr",   color:"#7C3AED", avatar:"SV",
+    bio:"General handyman for furniture assembly, minor repairs, painting, and odd jobs. Fast, reliable, and fully English-speaking.", jobs:144, langs:["EN","RU"] },
+  { id:4, name:"Liis Mägi",     trade:"Cleaner",     rating:5.0, reviews:89, price:20, eta:"2 hrs",  color:"#DB2777", avatar:"LM",
+    bio:"Professional cleaner with a perfect rating across 89 reviews. Deep cleaning, move-in/out, and regular service. All products provided.", jobs:412, langs:["EN","ET","FI"] },
+];
+
+const CATS = [
+  {icon:"⚡",label:"Electrician"},{icon:"🔧",label:"Plumber"},
+  {icon:"🛠",label:"Handyman"},{icon:"🧹",label:"Cleaner"},
+  {icon:"🔑",label:"Locksmith"},{icon:"🎨",label:"Painter"},
+];
+
+const Stars = ({r}) => <span className="stars">{"★".repeat(Math.floor(r))}{"☆".repeat(5-Math.floor(r))}</span>;
+
+/* ─── LANDING ─── */
+function Landing({go}) {
+  const [q,setQ] = useState("");
+  return (
+    <div>
+      {/* Hero */}
+      <div className="hero">
+        <div className="hero-badge">✦ Now live in Tallinn</div>
+        <h1>Same-day tradespeople,<br/><em>no local network needed.</em></h1>
+        <p className="hero-sub">Find a verified electrician, plumber, or handyman within hours — even if you just arrived. All workers speak English.</p>
+        <div className="search-wrap">
+          <input className="search-input" placeholder="What do you need? e.g. leaking pipe, broken lock…"
+            value={q} onChange={e=>setQ(e.target.value)} onKeyDown={e=>e.key==="Enter"&&go("booking")}/>
+          <button className="search-btn" onClick={()=>go("booking")}>Find Help →</button>
+        </div>
+      </div>
+
+      {/* Stats */}
+      <div className="hero" style={{padding:0}}>
+        <div className="stats">
+          {[["200+","Verified workers"],["4.8★","Avg. rating"],["< 2 hrs","Avg. response"],["3","Cities soon"]].map(([n,l])=>(
+            <div className="stat" key={l}><div className="stat-n">{n}</div><div className="stat-l">{l}</div></div>
+          ))}
+        </div>
+      </div>
+
+      {/* Categories */}
+      <div className="section">
+        <div className="sec-title">What do you need fixed?</div>
+        <div className="cat-grid">
+          {CATS.map(c=>(
+            <div key={c.label} className="cat-card" onClick={()=>go("booking")}>
+              <div className="cat-icon">{c.icon}</div>
+              <div className="cat-label">{c.label}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* How it works */}
+      <div className="how">
+        <div className="how-inner">
+          <div className="sec-title">How TradeConnect works</div>
+          <p className="how-sub">Three steps from problem to solved — in the same day.</p>
+          <div className="steps-grid">
+            {[
+              ["1","Describe your need","Tell us what's broken or what service you need. No Estonian required."],
+              ["2","Pick a verified worker","Browse rated, background-checked tradespeople available today."],
+              ["3","Job done, same day","Your worker arrives and fixes the issue. Rate them after — it's that simple."],
+            ].map(([n,t,d])=>(
+              <div className="step-card" key={n}>
+                <div className="step-num">{n}</div>
+                <div className="step-t">{t}</div>
+                <div className="step-d">{d}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Trust */}
+      <div className="section">
+        <div className="sec-title">Built for trust</div>
+        <div className="trust-grid">
+          {[
+            ["🪪","ID Verified","Every worker's identity and trade credentials are manually verified before they can accept jobs."],
+            ["🌍","English-speaking","All workers on TradeConnect speak English. No language barrier, no miscommunication."],
+            ["⭐","Rated after every job","Transparent reviews from real customers keep quality high and bad actors out."],
+          ].map(([icon,t,d])=>(
+            <div className="trust-card" key={t}>
+              <div className="trust-icon">{icon}</div>
+              <div className="trust-t">{t}</div>
+              <div className="trust-d">{d}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* CTA */}
+      <div className="cta-wrap">
+        <div className="cta-banner">
+          <div>
+            <div className="cta-h">Need someone today?</div>
+            <p className="cta-p">Browse available workers right now — most respond within the hour.</p>
+          </div>
+          <div className="cta-btns">
+            <button className="btn-gold" onClick={()=>go("booking")}>Find a worker</button>
+            <button className="btn-ghost" onClick={()=>go("booking")}>How it works</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── BOOKING ─── */
+function Booking({onSelect}) {
+  const [active,setActive] = useState("All");
+  const trades = ["All",...new Set(WORKERS.map(w=>w.trade))];
+  const list = active==="All" ? WORKERS : WORKERS.filter(w=>w.trade===active);
+  return (
+    <div className="book-page">
+      <div className="page-hdr">
+        <h2>Available workers near you</h2>
+        <p>Tallinn · {list.length} verified tradespeople available today</p>
+      </div>
+      <div className="filter-bar">
+        {trades.map(t=>(
+          <button key={t} className={`chip${active===t?" on":""}`} onClick={()=>setActive(t)}>{t}</button>
+        ))}
+        <span className="sort-lbl">Sorted by: Availability</span>
+      </div>
+      <div className="workers">
+        {list.map(w=>(
+          <div key={w.id} className="wcard" onClick={()=>onSelect(w)}>
+            <div className="wavatar" style={{background:w.color}}>{w.avatar}</div>
+            <div className="winfo">
+              <div className="wname">{w.name}</div>
+              <div className="wtrade">{w.trade}</div>
+              <div className="wmeta">
+                <span className="wrating"><Stars r={w.rating}/> {w.rating}</span>
+                <span className="wrev">({w.reviews} reviews)</span>
+                <span className="weta">⏱ {w.eta} away</span>
+                <div className="wlangs">{w.langs.map(l=><span key={l} className="wlang">{l}</span>)}</div>
+              </div>
+              <div className="vbadge">✓ Verified &amp; background-checked</div>
+            </div>
+            <div className="wright">
+              <div className="wprice">€{w.price}</div>
+              <div className="wprice-lbl">per hour</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ─── DETAIL ─── */
+function Detail({w, onBack, onConfirm}) {
+  const [form,setForm] = useState({date:"",time:"",address:"",desc:""});
+  const set = k => e => setForm(f=>({...f,[k]:e.target.value}));
+  return (
+    <div className="detail-page">
+      <button className="back-btn" onClick={onBack}>← Back to workers</button>
+      <div className="dcard">
+        <div className="dhdr">
+          <div className="davatar" style={{background:w.color}}>{w.avatar}</div>
+          <div>
+            <div className="dname">{w.name}</div>
+            <div className="dtrade">{w.trade}</div>
+            <div className="dmeta">
+              <span className="wrating"><Stars r={w.rating}/> {w.rating}</span>
+              <span className="wrev">({w.reviews} reviews)</span>
+              <span className="weta">⏱ {w.eta} away</span>
+              <div className="vbadge">✓ Verified</div>
+            </div>
+          </div>
+        </div>
+        <div className="dbio">{w.bio}</div>
+        <div className="dstats">
+          {[[w.rating,"Rating"],[w.jobs,"Jobs done"],[w.langs.join(" / "),"Languages"]].map(([v,l])=>(
+            <div className="dstat" key={l}>
+              <div className="dstat-n">{v}</div>
+              <div className="dstat-l">{l}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="fcard">
+        <div className="ftitle">Book {w.name}</div>
+        <div className="frow">
+          <label className="flabel">Date</label>
+          <input className="finput" type="date" value={form.date} onChange={set("date")}/>
+        </div>
+        <div className="frow">
+          <label className="flabel">Preferred time</label>
+          <select className="fselect" value={form.time} onChange={set("time")}>
+            <option value="">Select a time slot</option>
+            {["9:00 AM","10:00 AM","11:00 AM","12:00 PM","2:00 PM","3:00 PM","4:00 PM","5:00 PM"].map(t=>(
+              <option key={t}>{t}</option>
+            ))}
+          </select>
+        </div>
+        <div className="frow">
+          <label className="flabel">Your address in Tallinn</label>
+          <input className="finput" type="text" placeholder="e.g. Narva mnt 18, apt 4" value={form.address} onChange={set("address")}/>
+        </div>
+        <div className="frow">
+          <label className="flabel">Describe the problem</label>
+          <textarea className="ftextarea" placeholder="e.g. Pipe leaking under kitchen sink, water on the floor…" value={form.desc} onChange={set("desc")}/>
+        </div>
+        <div className="psum">
+          <div>
+            <div className="psum-lbl">Estimated cost (1 hr)</div>
+            <div className="psum-note">Final price confirmed after job — no surprise fees</div>
+          </div>
+          <div className="psum-val">€{w.price}</div>
+        </div>
+        <button className="book-btn" onClick={()=>onConfirm(w,form)}>Confirm booking →</button>
+      </div>
+    </div>
+  );
+}
+
+/* ─── CONFIRMATION ─── */
+function Confirmed({w, form, onHome}) {
+  return (
+    <div className="confirm-page">
+      <div className="c-icon">✓</div>
+      <div className="c-title">Booking confirmed!</div>
+      <p className="c-sub">{w.name} has been notified and will confirm within 15 minutes. You'll get a message when they're on their way.</p>
+      <div className="eta-pill">⏱ Estimated arrival: {w.eta}</div>
+      <div className="c-card">
+        {[["Worker",`${w.name} · ${w.trade}`],["Date",form.date||"Today"],["Time",form.time||"ASAP"],["Address",form.address||"—"],["Est. cost",`€${w.price} / hr`]].map(([l,v])=>(
+          <div key={l} className="c-row"><span className="c-lbl">{l}</span><span className="c-val">{v}</span></div>
+        ))}
+      </div>
+      <button className="home-btn" onClick={onHome}>← Back to home</button>
+    </div>
+  );
+}
+
+/* ─── APP ─── */
+function App() {
+  const [page,setPage]   = useState("landing");
+  const [worker,setWorker] = useState(null);
+  const [booking,setBooking] = useState(null);
+
+  const go = p => { setPage(p); setWorker(null); };
+
+  return (
+    <div style={{display:"flex",flexDirection:"column",minHeight:"100vh"}}>
+      {/* NAV */}
+      <nav className="nav">
+        <div className="nav-logo" onClick={()=>go("landing")}>Trade<span>Connect</span></div>
+        <div className="nav-links">
+          {[["Home","landing"],["Find a worker","booking"]].map(([l,p])=>(
+            <button key={p} className={`nav-link${page===p?" active":""}`} onClick={()=>go(p)}>{l}</button>
+          ))}
+        </div>
+        <button className="nav-btn" onClick={()=>go("booking")}>Get help now</button>
+      </nav>
+
+      {/* PAGES */}
+      <div style={{flex:1}}>
+        {page==="landing" && <Landing go={go}/>}
+        {page==="booking" && !worker && <Booking onSelect={w=>{setWorker(w);}}/>}
+        {page==="booking" && worker && !booking && (
+          <Detail w={worker} onBack={()=>setWorker(null)} onConfirm={(w,f)=>{setBooking({w,f});setPage("confirm");}}/>
+        )}
+        {page==="confirm" && booking && (
+          <Confirmed w={booking.w} form={booking.f} onHome={()=>{setPage("landing");setWorker(null);setBooking(null);}}/>
+        )}
+      </div>
+
+      {/* FOOTER */}
+      <footer className="footer">
+        <strong>TradeConnect</strong> · Same-day tradespeople for newcomers · Tallinn, Estonia · MVP Demo
+      </footer>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
